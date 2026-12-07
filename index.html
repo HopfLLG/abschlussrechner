@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Abschlussrechner Klasse 9 und 10 (G9, NRW)</title>
+<style>
+:root{--ink:#1c2733;--mute:#5a6775;--line:#d5dbe1;--bg:#f3f5f7;--card:#fff;--acc:#14507f;--ok:#17693c;--okb:#e5f3ea;--no:#a3261d;--nob:#fbeae8;--wa:#7a5200;--wab:#fdf3da}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:12px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+h1{font-size:19px;margin:0 auto 0 0}
+h2{font-size:16px;margin:0 0 10px}
+h3{font-size:15px;margin:20px 0 6px}
+button,select,input{font:inherit;color:inherit}
+button{background:#fff;border:1px solid #aab4be;border-radius:6px;padding:6px 12px;cursor:pointer}
+button:hover{background:#eef2f5}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.pri:hover{background:#0e3f66}
+:focus-visible{outline:3px solid #6aa9dc;outline-offset:1px}
+main{display:grid;grid-template-columns:210px minmax(380px,1fr) minmax(380px,1.05fr);gap:16px;padding:16px 20px;align-items:start;max-width:1500px;margin:auto}
+section,nav{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}
+#erg{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
+nav ul{list-style:none;margin:0 0 12px;padding:0}
+nav li button{width:100%;text-align:left;border-color:transparent;padding:6px 8px;overflow-wrap:anywhere}
+nav li button[aria-current=true]{background:#e6eff6;border-color:#a9c6dc}
+nav small{display:block;color:var(--mute)}
+fieldset{border:0;border-top:1px solid var(--line);margin:16px 0 0;padding:12px 0 0;min-width:0}
+legend{font-weight:600;padding:0 8px 0 0}
+.kopf{display:flex;flex-wrap:wrap;gap:12px}
+.kopf label{display:grid;gap:3px;font-size:14px;color:var(--mute)}
+.kopf input,.kopf select{color:var(--ink);font-size:16px}
+input[type=text],select{border:1px solid #98a4b0;border-radius:6px;padding:5px 8px;background:#fff;max-width:100%}
+.zeile{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:3px 0}
+.zeile>.f{flex:1 1 150px;min-width:0}
+.zeile select{font-size:14px;max-width:190px}
+.zeile select[data-s=fs2]{max-width:140px}.zeile select[data-s^=hsu]{max-width:100%}
+.zpz>.f{flex-basis:100%}.zpz{padding-bottom:8px}
+input.note{width:44px;text-align:center;font-weight:600;font-size:17px;padding:4px}
+input.note.def{background:var(--nob);border-color:var(--no);color:var(--no)}
+input.note[readonly],input.note:disabled{background:#edf0f3}
+.mini{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--mute)}
+.hint{font-size:14px;color:var(--mute);margin:6px 0}
+.zh{flex-basis:100%;font-size:14px;color:var(--wa)}
+.gross{border-radius:8px;padding:14px 16px;margin-bottom:12px;background:#edf0f3}
+.gross b{display:block;font-size:21px;line-height:1.25}
+.gross.ok{background:var(--okb);color:var(--ok)}.gross.no{background:var(--nob);color:var(--no)}.gross.wa{background:var(--wab);color:var(--wa)}
+.gross span{color:var(--ink)}
+table{border-collapse:collapse;width:100%}
+td,th{text-align:left;vertical-align:top;padding:7px 8px 7px 0;border-top:1px solid var(--line)}
+th{font-weight:600}
+.st{font-weight:600;white-space:nowrap}.st.ok{color:var(--ok)}.st.no{color:var(--no)}.st.wa{color:var(--wa)}
+.par{display:block;font-size:13px;color:var(--mute)}
+#erg ul,details ul{margin:4px 0;padding-left:20px}
+#erg li{margin:4px 0}
+.ger{font-size:19px;font-weight:700;white-space:nowrap}
+details{margin-top:16px;font-size:14px}summary{cursor:pointer;font-weight:600}
+@media(max-width:1080px){main{grid-template-columns:minmax(0,1fr)}#erg{position:static;max-height:none}}
+@media print{body{background:#fff;font-size:11pt}header,nav,.noprint,details{display:none!important}main{display:block;padding:0}section{border:0;padding:0 0 10px}#erg{position:static;max-height:none;overflow:visible;break-before:page}fieldset{margin-top:8px;padding-top:6px}.zeile{padding:0}#faecher{columns:2}#faecher fieldset{break-inside:avoid}tr,.gross{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Abschlussrechner Klasse 9 und 10, Gymnasium G9</h1>
+  <button id="oeffnen">Datei öffnen</button>
+  <button id="speichern">In Datei speichern</button>
+  <button id="drucken">Drucken</button>
+  <input type="file" id="datei" accept=".json" hidden>
+</header>
+<main>
+  <nav aria-label="Schülerliste"><h2>Schülerinnen und Schüler</h2><ul id="liste"></ul>
+    <button class="pri" id="neu">Hinzufügen</button>
+    <p class="hint">Eingaben bleiben auf diesem Rechner und gehen beim Schließen verloren, wenn Sie sie nicht speichern.</p></nav>
+  <section id="form" aria-label="Eingabe"></section>
+  <section id="erg" aria-label="Ergebnis" aria-live="polite"></section>
+</main>
+
+<script id="regeln">
+/* Rechtsstand: APO-S I mit VV (BASS 13-21 Nr. 1.1/1.2), zuletzt geändert 29.01.2026; SchulG zuletzt geändert 21.07.2026. Geprüft 07.12.2026. */
+const MODERN=['Französisch','Spanisch','Italienisch'];
+const SFP='Sprachfeststellungsprüfung';
+const istFS=x=>MODERN.includes(x)||x==='Latein';
+const defizit=n=>n>=5;
+
+function faecher(s){
+  return [
+    {k:'D',name:'Deutsch',h:1},{k:'M',name:'Mathematik',h:1},{k:'E',name:'Englisch',h:1},
+    {k:'FS2',name:s.fs2===SFP?'2. Fremdsprache ('+SFP+')':s.fs2,h:1,fs:1},
+    {k:'GE',name:'Geschichte',lb:'GL'},{k:'EK',name:'Erdkunde',lb:'GL'},{k:'WP',name:'Wirtschaft-Politik',lb:'GL'},
+    {k:'BI',name:'Biologie',lb:'NW'},{k:'CH',name:'Chemie',lb:'NW'},{k:'PH',name:'Physik',lb:'NW'},
+    {k:'KU',name:'Kunst'},{k:'MU',name:'Musik'},{k:'RE',name:'Religion / Praktische Philosophie'},{k:'SP',name:'Sport'},
+    {k:'WPU',name:istFS(s.wpu)?s.wpu+' (Wahlpflicht)':'Wahlpflichtfach',fs:istFS(s.wpu)?1:0}
+  ];
+}
+
+/* Abschlussnote in D, M, E der Klasse 10: §§ 32, 34 */
+function zp10(v,p,m){
+  if(!v||!p) return {};
+  const d=Math.abs(v-p);
+  if(d===0) return {note:v};
+  if(d>=2&&m){const z=5*v+3*p+2*m; return {note:Math.floor(z/10)+(z%10>5?1:0),muendlich:true,wert:z/10};}
+  return {von:Math.min(v,p),bis:Math.max(v,p),abw:d};
+}
+
+const zaehl=(l,f)=>l.filter(f).length;
+const namen=l=>l.map(x=>x.name+' ('+x.note+')').join(', ');
+const ausgleich=l=>l.filter(x=>x.note<=3&&!x.keinAusgleich);
+function lage(liste,haupt){
+  const l=liste.filter(x=>x.note), H=l.filter(haupt), U=l.filter(x=>!haupt(x));
+  return {l,H,U,hd:H.filter(x=>defizit(x.note)),ud:U.filter(x=>defizit(x.note)),h6:zaehl(H,x=>x.note===6),u6:zaehl(U,x=>x.note===6)};
+}
+
+/* § 22 Abs. 1, § 27 (streng=true) und § 26 mit VV 42.1 (streng=false, MSA) */
+function regelGym(liste,streng){
+  const {l,H,hd,ud,h6,u6}=lage(liste,x=>x.h), ja=g=>({ok:true,grund:g}), nein=g=>({ok:false,grund:g});
+  if(!hd.length&&!ud.length) return ja('Alle Leistungen sind mindestens ausreichend.');
+  if(h6) return nein('Ungenügend in der Fächergruppe I: '+namen(hd.filter(x=>x.note===6))+'.');
+  if(hd.length>1) return nein('Mehr als ein Fach der Fächergruppe I ist mangelhaft: '+namen(hd)+'.');
+  if(hd.length===1){
+    if(streng&&ud.length) return nein('Minderleistungen in beiden Fächergruppen: '+namen([...hd,...ud])+'. Ein Ausgleich hilft hier nicht.');
+    if(ud.length>1) return nein('Neben '+namen(hd)+' ist mehr als ein übriges Fach nicht ausreichend: '+namen(ud)+'.');
+    const a=ausgleich(H);
+    if(!a.length) return nein(namen(hd)+' ist nicht durch mindestens befriedigend in einem anderen Fach der Fächergruppe I ausgeglichen.');
+    return ja(namen(hd)+' ist ausgeglichen durch '+namen([a[0]])+'.'+(ud.length?' Zusätzlich ist ein übriges Fach nicht ausreichend, was zulässig ist: '+namen(ud)+'.':''));
+  }
+  if(ud.length===1) return ja('Nur ein übriges Fach ist nicht ausreichend: '+namen(ud)+'. Ein Ausgleich ist nicht nötig.');
+  if(ud.length>2) return nein('Mehr als zwei übrige Fächer sind nicht ausreichend: '+namen(ud)+'.');
+  if(u6===2) return nein('Zwei übrige Fächer sind ungenügend: '+namen(ud)+'.');
+  const a=ausgleich(l);
+  if(!a.length) return nein('Für '+namen(ud)+' fehlt der Ausgleich durch mindestens befriedigend in einem Fach.');
+  return ja(namen(ud)+' sind ausgeglichen durch '+namen([a[0]])+'.');
+}
+const versetzung=l=>regelGym(l,true), msa=l=>regelGym(l,false);
+
+/* § 22 Abs. 1, § 25 Abs. 1 und 2 */
+function regelHS(liste){
+  const {hd,ud,h6,u6}=lage(liste,x=>x.hs);
+  if(h6) return {ok:false,grund:'Ungenügend in der Hauptgruppe: '+namen(hd.filter(x=>x.note===6))+'.'};
+  if(hd.length>1) return {ok:false,grund:'Mehr als ein Fach der Hauptgruppe ist mangelhaft: '+namen(hd)+'.'};
+  if(hd.length===1&&ud.length>1) return {ok:false,grund:'Neben '+namen(hd)+' ist mehr als ein übriges Fach nicht ausreichend: '+namen(ud)+'.'};
+  if(!hd.length&&ud.length>2) return {ok:false,grund:'Mehr als zwei übrige Fächer sind nicht ausreichend: '+namen(ud)+'.'};
+  if(!hd.length&&u6===2) return {ok:false,grund:'Zwei übrige Fächer sind ungenügend: '+namen(ud)+'.'};
+  const d=[...hd,...ud];
+  return {ok:true,grund:d.length?'Die Minderleistungen sind zulässig: '+namen(d)+'.':'Alle zählenden Leistungen sind mindestens ausreichend.',
+    auslegung:!hd.length&&ud.length===1&&u6===1?'Eine einzelne 6 in einem übrigen Fach ist in § 25 Abs. 1 nicht ausdrücklich genannt. Da sogar eine zusätzliche 5 in der Hauptgruppe zulässig wäre, wertet das Programm die Bedingung als erfüllt.':''};
+}
+
+/* ESA bei Nichtversetzung am Ende der Klasse 9: § 40 Abs. 4 mit VV 40.4 */
+function esaNichtversetzt(liste){
+  const basis=liste.filter(x=>!x.fs).map(x=>({...x,hs:x.k==='D'||x.k==='M'}));
+  const ohne=regelHS(basis); if(ohne.ok) return ohne;
+  const mit=regelHS(basis.map(x=>(x.k==='E'||x.k==='M')&&defizit(x.note)?{...x,note:x.note-1,name:x.name+' nach VV 40.4'}:x));
+  if(!mit.ok) return {...mit,grund:mit.grund+' Die Erleichterung für Englisch und Mathematik ist berücksichtigt.'};
+  return {ok:true,grund:'Erfüllt mit der Erleichterung für Englisch und Mathematik. '+mit.grund,
+    auslegung:['Das Ergebnis hängt an VV 40.4. Das Programm wertet eine 5 oder 6 in Englisch und Mathematik um eine Stufe besser. Eine amtliche Beispielrechnung dazu liegt nicht vor, bitte vor der Konferenz prüfen.',mit.auslegung].filter(Boolean).join(' ')};
+}
+
+/* EESA: § 41 Abs. 1 mit VV 41.1.3. Fehlt eine Lernbereichsnote, werden alle Noten zwischen bester und schlechtester Fachnote durchgerechnet. */
+function eesa(liste,lb){
+  const rest=liste.filter(x=>!x.fs&&!x.lb).map(x=>({...x,hs:x.k==='D'||x.k==='M'}));
+  const werte=b=>{ if(lb[b]) return [lb[b]];
+    const n=liste.filter(x=>x.lb===b&&x.note).map(x=>x.note), r=[]; if(!n.length) return [1,2,3,4,5,6];
+    for(let i=Math.min(...n);i<=Math.max(...n);i++) r.push(i); return r;};
+  const alle=[]; for(const nw of werte('NW')) for(const gl of werte('GL'))
+    alle.push(regelHS([...rest,{k:'NW',name:'Lernbereich Naturwissenschaften',note:nw,hs:1},{k:'GL',name:'Lernbereich Gesellschaftslehre',note:gl,hs:1}]));
+  const ok=zaehl(alle,x=>x.ok);
+  if(ok&&ok<alle.length) return {ok:null,grund:'Hängt von den Lernbereichsnoten Naturwissenschaften und Gesellschaftslehre ab. Bitte links eintragen.'};
+  if(alle.length===1) return alle[0];
+  return {ok:!!ok,grund:'Das Ergebnis ist bei jeder Lernbereichsnote gleich, die zwischen der besten und der schlechtesten Fachnote liegt.'+(ok?'':' Die Minderleistungen sind zu zahlreich oder zu schwer.'),auslegung:alle.map(x=>x.auslegung).find(Boolean)||''};
+}
+
+/* Direkt in die Qualifikationsphase: § 43 Abs. 3 Satz 3 */
+function qphase(liste){
+  const l=liste.filter(x=>x.note), gut=x=>x.note<=2;
+  if(l.filter(x=>x.h).length<4||!l.filter(x=>x.h).every(gut)) return false;
+  const gl=l.find(x=>x.lb==='GL'&&gut(x)), nw=l.find(x=>x.lb==='NW'&&gut(x)); if(!gl||!nw) return false;
+  const u=l.filter(x=>!x.h&&x!==gl&&x!==nw); return zaehl(u,gut)>u.length/2;
+}
+
+/* Herkunftssprachliche Prüfung: § 5 Abs. 3, VV 5.3 (nur 5, nie 6, nicht als Ausgleich) */
+function mitHSU(liste,h){
+  if(!h||!h.fach||!h.note) return liste;
+  return liste.map(x=>x.k===h.fach&&(x.k==='E'||x.fs)&&x.note===5?{...x,note:h.note,keinAusgleich:true,name:x.name+', ersetzt durch Sprachprüfung'}:x);
+}
+
+/* GeR: VV 7.1.2, Spalten für G9 */
+const GER={E:{5:'A1+',6:'A2',7:'A2+',8:'A2/B1',9:'B1',10:'B1+'},
+  5:{5:'A1',6:'A1+',7:'A1/A2',8:'A2',9:'A2/B1',10:'B1'},
+  7:{7:'A1',8:'A2',9:'A2/B1',10:'B1'},
+  9:{9:'A1/A2',10:'A2/B1'}};
+/* spalte: 'E', 5, 7 oder 9; note: aktuelle Note; frueher: {9:n,8:n,...}. Ergebnis: niveau | fehlt (Klasse) | nichts erreicht */
+function ger(spalte,klasse,note,frueher){
+  const t=GER[spalte]; let n=note;
+  for(let k=klasse;t[k];k--){ if(k<klasse) n=frueher[k]; if(!n) return {fehlt:k}; if(n<=4) return {niveau:t[k],klasse:k}; }
+  return {keins:true};
+}
+
+/* Nachprüfung: §§ 23, 44. Probeweise jede einzelne 5 auf 4 setzen. */
+function nachpruefung(klasse,roh,hsu,lb,ist){
+  const r=[];
+  for(const f of roh){
+    if(f.note!==5||(klasse===10&&['D','M','E'].includes(f.k))) continue;
+    const l=mitHSU(roh.map(x=>x===f?{...x,note:4}:x),hsu), z=[];
+    const v=versetzung(l).ok;
+    if(klasse===9){ if(v&&!ist.v) z.push(ist.esa?'Versetzung in Klasse 10':'Versetzung in Klasse 10 und Erster Schulabschluss'); else if(!ist.esa&&esaNichtversetzt(l).ok) z.push('Erster Schulabschluss, aber keine Versetzung'); }
+    else{
+      const m=msa(l).ok;
+      if(m&&!ist.msa) z.push('Mittlerer Schulabschluss');
+      if(v&&!ist.v) z.push('Berechtigung zum Besuch der gymnasialen Oberstufe');
+      if(!m&&ist.eesa===false&&!f.lb&&eesa(l,lb).ok) z.push('Erweiterter Erster Schulabschluss');
+    }
+    if(z.length) r.push({fach:f.name,ziele:z});
+  }
+  return r;
+}
+
+/* roh: Fächerliste mit Noten */
+function auswerten(klasse,roh,opt){
+  const lb=opt.lb||{}, hsu=klasse===10?opt.hsu:null, l=mitHSU(roh,hsu), e={v:versetzung(l)};
+  if(klasse===9){
+    e.esa=e.v.ok?{ok:true,grund:'Mit der Versetzung in Klasse 10 erworben.'}:esaNichtversetzt(l);
+    e.np=e.v.ok?[]:nachpruefung(9,roh,null,lb,{v:false,esa:e.esa.ok});
+  }else{
+    e.msa=msa(l); e.q=e.v.ok&&qphase(l);
+    if(!e.msa.ok) e.eesa=eesa(l,lb);
+    e.np=e.v.ok?[]:nachpruefung(10,roh,hsu,lb,{v:false,msa:e.msa.ok,eesa:e.eesa?e.eesa.ok:true});
+    e.lbNP=!!(e.eesa&&e.eesa.ok===false&&['NW','GL'].some(b=>lb[b]===5&&eesa(l,{...lb,[b]:4}).ok));
+  }
+  return e;
+}
+</script>
+
+<script>
+const $=q=>document.querySelector(q), esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let alle=[], akt=0, dirty=false;
+const LEER=()=>({name:'',klasse:10,n:{},zpAn:false,zp:{D:{},M:{},E:{}},eAb:'',fs2:'Französisch',fs2Ab:'',wpu:'',wpuAb:'9',fr:{E:{},FS2:{},WPU:{}},lb:{},hsu:{fach:'',note:0},esa:'ja'});
+function neu(){const a=alle[akt],s=LEER(); if(a) for(const k of ['klasse','zpAn','eAb','fs2','fs2Ab']) s[k]=a[k]; alle.push(s); akt=alle.length-1;}
+
+function endnote(s,k){ // {note} oder {fehler}
+  const n=s.n[k];
+  if(s.klasse===10&&s.zpAn&&s.zp[k]){
+    const z=zp10(s.zp[k].v,s.zp[k].p,s.zp[k].m);
+    if(z.note) return {note:z.note,auto:true,hinweis:z.muendlich?'5 : 3 : 2 ergibt '+String(z.wert).replace('.',',')+' (§ 32 Abs. 3)':''};
+    if(z.von){ const h='Fachlehrkraft bestimmt die Abschlussnote zwischen '+z.von+' und '+z.bis+', unter Berücksichtigung der Zweitkorrektur (§ 34).'+(z.abw>1?' Mündliche Prüfung auf Wunsch möglich.':'');
+      return n&&(n<z.von||n>z.bis)?{hinweis:'Die Abschlussnote '+n+' passt nicht. '+h}:{note:n,hinweis:h}; }
+    return {note:n};
+  }
+  return {note:n};
+}
+function sprachen(s){
+  const r=[{k:'E',name:'Englisch',ab:s.eAb,spalte:['1','3','5'].includes(s.eAb)?'E':null}];
+  const f=(k,sp,ab)=>{ if(istFS(sp)) r.push({k,name:sp,ab,latein:sp==='Latein',spalte:GER[ab]?ab:null}); };
+  f('FS2',s.fs2,s.fs2Ab); f('WPU',s.wpu,s.wpuAb); return r;
+}
+
+const opts=(l,w)=>l.map(([v,t])=>`<option value="${esc(v)}"${String(w)===String(v)?' selected':''}>${esc(t)}</option>`).join('');
+const note=(pfad,w,label,extra='')=>`<input class="note" type="text" inputmode="numeric" autocomplete="off" maxlength="1" data-p="${pfad}" aria-label="${esc(label)}" value="${w===0?'–':w||''}" ${extra}>`;
+
+function form(){
+  const s=alle[akt], F=Object.fromEntries(faecher(s).map(f=>[f.k,f]));
+  const zeile=(k,mitte='')=>{ const z=s.zp[k]||{}, zp=s.klasse===10&&s.zpAn&&s.zp[k];
+    return `<div class="zeile${zp?' zpz':''}"><span class="f">${esc(F[k].name)}</span>${mitte}${zp?`<span class="mini">Vornote ${note('zp.'+k+'.v',z.v,F[k].name+' Vornote')}</span><span class="mini">Prüfung ${note('zp.'+k+'.p',z.p,F[k].name+' Prüfungsnote')}</span><span class="mini">mündlich ${note('zp.'+k+'.m',z.m,F[k].name+' mündliche Prüfung')}</span><span class="mini">Abschluss</span>`:''}${note('n.'+k,s.n[k],F[k].name+' Note')}<span class="zh" id="h-${k}" hidden></span></div>`;};
+  const grp=(t,ks)=>`<fieldset><legend>${t}</legend>${ks.map(k=>zeile(k)).join('')}</fieldset>`;
+  const ab=[['','bitte wählen'],['5','ab Klasse 5'],['7','ab Klasse 7'],['9','ab Klasse 9'],['x','anderer Beginn']];
+  const fs2=[...MODERN,'Latein',SFP].map(x=>[x,x]);
+  const fr=sprachen(s).filter(x=>x.spalte).map(x=>Object.keys(GER[x.spalte]).map(Number).filter(k=>k<s.klasse).sort((a,b)=>b-a).map(k=>
+    `<div class="zeile" id="fr-${x.k}-${k}" hidden><span class="f">${x.name}: Zeugnisnote am Ende der Klasse ${k}</span>${note(`fr.${x.k}.${k}`,s.fr[x.k][k],x.name+' Note Ende Klasse '+k)}</div>`).join('')).join('');
+  $('#form').innerHTML=`
+  <div class="kopf">
+    <label>Name oder Kürzel<input type="text" data-s="name" value="${esc(s.name)}" autocomplete="off"></label>
+    <label>Ende der Klasse<select data-s="klasse">${opts([[9,'9'],[10,'10']],s.klasse)}</select></label>
+    ${s.klasse===10?`<label>Erster Schulabschluss schon vorhanden?<select data-s="esa">${opts([['ja','ja'],['nein','nein']],s.esa)}</select></label>`:''}
+  </div>
+  <fieldset><legend>Fremdsprachen</legend>
+    <div class="zeile"><span class="f">Englisch</span><select data-s="eAb" aria-label="Englisch Beginn">${opts([['','bitte wählen'],['1','ab Klasse 1 (2. Halbjahr)'],['3','ab Klasse 3'],['5','ab Klasse 5'],['x','später als Klasse 5']],s.eAb)}</select></div>
+    <div class="zeile"><span class="f">2. Fremdsprache</span><select data-s="fs2" aria-label="2. Fremdsprache">${opts(fs2,s.fs2)}</select>${s.fs2===SFP?'':`<select data-s="fs2Ab" aria-label="2. Fremdsprache Beginn">${opts(ab,s.fs2Ab)}</select>`}</div>
+    <div class="zeile"><span class="f">Wahlpflichtunterricht</span><select data-s="wpu" aria-label="Wahlpflichtunterricht">${opts([['','keine Fremdsprache'],...[...MODERN,'Latein'].filter(x=>x!==s.fs2).map(x=>[x,x])],s.wpu)}</select>${istFS(s.wpu)?`<select data-s="wpuAb" aria-label="3. Fremdsprache Beginn">${opts(ab,s.wpuAb)}</select>`:''}</div>
+  </fieldset>
+  <p class="hint noprint">Note 1 bis 6 tippen, der Cursor springt weiter. Für ein nicht erteiltes oder nicht benotetes Fach „-“ tippen. Epochalfächer aus dem 1. Halbjahr mit ihrer Halbjahresnote eintragen (§ 22 Abs. 4).</p>
+  ${s.klasse===10?`<label class="noprint"><input type="checkbox" data-s="zpAn"${s.zpAn?' checked':''}> Abschlussnoten in D, M, E aus Vornote und ZP10 ermitteln</label>`:''}
+  <div id="faecher">
+  ${grp('Fächergruppe I',['D','M','E','FS2'])}
+  ${grp('Gesellschaftslehre',['GE','EK','WP'])}
+  ${grp('Naturwissenschaften',['BI','CH','PH'])}
+  ${grp('Weitere Fächer',['KU','MU','RE','SP','WPU'])}
+  </div>
+  <fieldset id="lbBox" hidden><legend>Lernbereichsnoten für den EESA</legend>
+    <p class="hint">Von den Fachlehrkräften gemeinsam festgesetzt (VV 41.1.3).</p>
+    <div class="zeile"><span class="f">Naturwissenschaften</span>${note('lb.NW',s.lb.NW,'Lernbereichsnote Naturwissenschaften')}</div>
+    <div class="zeile"><span class="f">Gesellschaftslehre</span>${note('lb.GL',s.lb.GL,'Lernbereichsnote Gesellschaftslehre')}</div></fieldset>
+  <fieldset id="frBox" hidden><legend>Frühere Noten für das GeR-Niveau</legend>
+    <p class="hint">Bei 5 oder 6 zählt die letzte Klasse mit mindestens ausreichend (VV 7.1.2).</p>${fr}</fieldset>
+  ${s.klasse===10?`<fieldset class="${s.hsu.fach?'':'noprint'}"><legend>Sprachprüfung in der Herkunftssprache</legend>
+    <div class="zeile"><select data-s="hsu.fach" aria-label="Sprachprüfung ersetzt">${opts([['','keine oder schlechter als gut'],...sprachen(s).map(x=>[x.k,'soll eine 5 in '+x.name+' ersetzen'])],s.hsu.fach)}</select>
+    ${s.hsu.fach?`<select data-s="hsu.note" aria-label="Note der Sprachprüfung">${opts([[0,'Note wählen'],[1,'Note 1'],[2,'Note 2']],s.hsu.note)}</select>`:''}</div>
+    ${s.hsu.fach?'<p class="hint">Ersetzt nur eine 5, keine 6. Nicht zulässig, wenn die Herkunftssprache dieselbe Sprache ist wie das Schulfach (§ 5 Abs. 3, VV 5.3).</p>':''}</fieldset>`:''}
+  <p class="noprint"><button id="weg">Eintrag löschen</button></p>`;
+}
+
+function kurz(s){const r=rechne(s); if(!r.e) return 'Klasse '+s.klasse+', unvollständig'; return 'Klasse '+s.klasse+', '+r.kurz;}
+function rechne(s){
+  const fehlt=[]; const roh=faecher(s).map(f=>{const n=endnote(s,f.k).note; if(n===undefined||(!n&&f.h)) fehlt.push(f.name); return {...f,note:n||null};});
+  if(fehlt.length) return {fehlt,roh};
+  const e=auswerten(s.klasse,roh,{lb:s.lb,hsu:s.hsu}); let t,k,c,u='';
+  if(s.klasse===9){
+    if(e.esa.ok){t='Erster Schulabschluss (ESA)';k='ESA';c='ok';u=e.v.ok?'Versetzt in Klasse 10.':'Nicht versetzt, der Abschluss ist trotzdem erreicht.';}
+    else{t='Kein Schulabschluss';k='kein Abschluss';c='no';u='Nicht versetzt.';}
+  }else if(e.msa.ok){t='Mittlerer Schulabschluss (MSA)';k=e.v.ok?'MSA mit Oberstufe':'MSA';c='ok';u=e.v.ok?'Mit Berechtigung zum Besuch der gymnasialen Oberstufe.':'Ohne Berechtigung zum Besuch der gymnasialen Oberstufe.';}
+  else if(e.eesa.ok){t='Erweiterter Erster Schulabschluss (EESA)';k='EESA';c='ok';u='Ohne Berechtigung zum Besuch der gymnasialen Oberstufe.';}
+  else if(e.eesa.ok===null){t='EESA noch offen';k='EESA offen';c='wa';u='Der MSA ist nicht erreicht. Für den EESA fehlen Lernbereichsnoten.';}
+  else if(s.esa==='ja'){t='Erster Schulabschluss (ESA)';k='nur ESA';c='wa';u='Aus Klasse 9. In Klasse 10 kommt kein weiterer Abschluss hinzu.';}
+  else{t='Kein Schulabschluss';k='kein Abschluss';c='no';u='Weder EESA noch MSA erreicht.';}
+  return {roh,e,titel:t,kurz:k,cls:c,unter:u};
+}
+
+function ergebnis(){
+  const s=alle[akt], r=rechne(s), e=r.e; let h='<h2>Ergebnis'+(s.name?' für '+esc(s.name):'')+', Ende Klasse '+s.klasse+'</h2>';
+  if(!e) h+=`<div class="gross"><b>Noch ${r.fehlt.length} ${r.fehlt.length===1?'Note fehlt':'Noten fehlen'}</b><span>${esc(r.fehlt.join(', '))}</span></div>`;
+  else{
+    h+=`<div class="gross ${r.cls}"><b>${r.titel}</b><span>${r.unter}</span></div><table>`;
+    const z=(n,x,par,ja='erreicht',nein='nicht erreicht')=>{h+=`<tr><th scope="row">${n}</th><td class="st ${x.ok?'ok':x.ok===null?'wa':'no'}">${x.ok?ja:x.ok===null?'offen':nein}</td><td>${esc(x.grund)}<span class="par">${par}</span></td></tr>`;};
+    if(s.klasse===9){
+      z('Versetzung in Klasse 10',e.v,'§ 22 Abs. 1, § 27','versetzt','nicht versetzt');
+      z('ESA',e.esa,e.v.ok?'§ 40 Abs. 4 Satz 1':'§ 40 Abs. 4 Satz 2, § 25 Abs. 1 und 2, VV 40.4');
+    }else{
+      if(e.eesa) z('EESA',e.eesa,'§ 41 Abs. 1, § 25 Abs. 1 und 2, VV 41.1.3');
+      z('MSA',e.msa,'§ 42 Abs. 1 Nr. 5, § 26, VV 42.1');
+      z('Versetzung in die EF',e.v,'§ 27, § 43 Abs. 3','versetzt','nicht versetzt');
+      if(e.q) z('Direkt in die Q-Phase',{ok:null,grund:'Das Notenbild erfüllt die Voraussetzungen. „Überwiegend gut“ ist als mehr als die Hälfte der übrigen Fächer gerechnet. Ein Beschluss der Versetzungskonferenz ist nötig.'},'§ 43 Abs. 3 Satz 3');
+    }
+    h+='</table>';
+    if(!e.v.ok){
+      h+='<h3>Nachprüfung</h3>';
+      h+=e.np.length?'<p class="hint">Möglich in einem dieser Fächer, bei Verbesserung von 5 auf 4:</p><ul>'+e.np.map(x=>`<li><b>${esc(x.fach)}</b>: ${x.ziele.join(' und ')}</li>`).join('')+'</ul>':'<p>In keinem Fach führt eine Nachprüfung zu einem besseren Ergebnis.</p>';
+      if(e.eesa&&e.eesa.ok===null) h+='<p class="hint">Für den EESA steht das erst mit den Lernbereichsnoten fest.</p>';
+      if(e.lbNP) h+='<p class="hint">Mit einer 4 statt 5 in einer Lernbereichsnote wäre der EESA erreicht. Die APO-S I regelt nicht ausdrücklich, wie eine Nachprüfung hier abläuft. Bitte mit der Schulaufsicht klären.</p>';
+      h+=`<span class="par">§§ 23, 44, VV 44.3${s.klasse===10?'. In Deutsch, Mathematik und Englisch ist sie in Klasse 10 ausgeschlossen.':''}</span>`;
+    }
+  }
+  h+='<h3>Fremdsprachen und GeR-Niveau</h3><table>';
+  const zeig=new Set(); let geteilt=false;
+  for(const x of sprachen(s)){
+    const n=endnote(s,x.k).note; let w='',t='';
+    const von=x.ab&&x.ab!=='x'?`Unterricht ab Klasse ${x.ab} bis Klasse ${s.klasse}. `:'';
+    if(x.latein) t=von+'Für Latein wird kein GeR-Niveau ausgewiesen, nur der Unterrichtszeitraum.';
+    else if(!x.ab) t='Bitte links den Beginn wählen.';
+    else if(!x.spalte) t='Für diesen Beginn enthält die Tabelle für G9 keine Spalte. Das Niveau muss die Schule im Einzelfall klären.';
+    else if(!n) t=von+(n===0?'Ohne Note kein Niveau.':'Note fehlt noch.');
+    else{
+      const g=ger(x.spalte,s.klasse,n,s.fr[x.k]);
+      const letzte=g.fehlt||g.klasse||Math.min(...Object.keys(GER[x.spalte]));
+      for(let k=s.klasse-1;k>=letzte;k--) zeig.add(`fr-${x.k}-${k}`);
+      if(g.niveau){w=g.niveau;t=von+(g.klasse<s.klasse?`Wegen der Note ${n} gilt das Niveau am Ende der Klasse ${g.klasse}.`:'');geteilt=geteilt||w.includes('/');}
+      else t=g.fehlt?`Wegen der Note ${n} bitte links die Note am Ende der Klasse ${g.fehlt} eintragen.`:von+'In keiner Klasse mindestens ausreichend, daher kein Niveau.';
+    }
+    h+=`<tr><th scope="row">${x.name}</th><td class="ger">${w||'–'}</td><td>${t}</td></tr>`;
+  }
+  h+='</table>'+(geteilt?'<p class="hint">Bei zwei Niveaus ist das niedrigere voll und das höhere in Anteilen erreicht.</p>':'')+'<span class="par">VV 7.1.2, für Abschluss- und Abgangszeugnisse</span>';
+  if(e){
+    const a=[e.v,e.esa,e.msa,e.eesa].filter(x=>x&&x.ok&&x.auslegung).map(x=>x.auslegung);
+    if(a.length) h+='<h3>Bitte prüfen</h3><ul>'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>';
+    const v=[]; 
+    if(s.klasse===9&&e.esa.ok) v.push('„Sie/Er hat den Ersten Schulabschluss erworben.“ (auf Antrag, § 7 Abs. 1)');
+    if(s.klasse===10&&e.msa.ok) v.push('„Sie/Er hat den Mittleren Schulabschluss (Fachoberschulreife) erworben.“');
+    if(s.klasse===10&&!e.msa.ok&&e.eesa.ok) v.push('„Sie/Er hat den Erweiterten Ersten Schulabschluss erworben.“');
+    if(s.klasse===10&&e.v.ok) v.push('„Ihr/Ihm wird die Berechtigung zum Besuch der gymnasialen Oberstufe erteilt.“');
+    if(v.length) h+='<h3>Vermerk im Zeugnis</h3><ul>'+v.map(x=>`<li>${x}</li>`).join('')+'</ul><span class="par">Wortlaut nach VV 7.1.5</span>';
+    if(!e.v.ok) h+='<h3>Wiederholung</h3><p>'+(s.klasse===9?'Die Klasse 9 wird wiederholt. Eine zweite Wiederholung ist in der Regel nicht zulässig (§ 50 Abs. 5 SchulG).':'Die Klasse 10 kann einmal wiederholt werden, wenn die Höchstdauer der Sekundarstufe I nicht überschritten wird. Die ZP10 wird dann erneut abgelegt (§ 24 Abs. 2 und 5, § 39).')+'</p>';
+  }
+  h+=`<details><summary>Rechtsstand und Grenzen des Programms</summary><ul>
+  <li>APO-S I mit VV (BASS 13-21 Nr. 1.1 und 1.2), zuletzt geändert am 29.01.2026. Schulgesetz NRW, zuletzt geändert am 21.07.2026. Geprüft am 07.12.2026.</li>
+  <li>Das Ergebnis ist eine Entscheidungshilfe. Es entscheidet die Versetzungs- oder Abschlusskonferenz.</li>
+  <li>Am Ende der Klassen 9 und 10 zählen auch nicht gemahnte Minderleistungen (§ 7 Abs. 4). Eine Versetzung aus besonderen Gründen ist ausgeschlossen (§ 22 Abs. 3).</li>
+  <li>Nicht berechnet werden: LRS-Einzelfälle, zieldifferente Förderung, Vorversetzung, Profilklassen, Auslandsaufenthalt, nachträglicher ESA im 1. Halbjahr der Klasse 10 (§ 40 Abs. 5), Latinum, eine Sprachfeststellungsprüfung anstelle von Englisch und das GeR-Niveau für Chinesisch und Japanisch.</li></ul></details>`;
+  $('#erg').innerHTML=h;
+  document.querySelectorAll('[id^="fr-"]').forEach(x=>x.hidden=!zeig.has(x.id));
+  $('#frBox').hidden=!zeig.size;
+  $('#lbBox').hidden=!(e&&e.eesa);
+}
+function liste(){ $('#liste').innerHTML=alle.map((s,i)=>`<li><button data-i="${i}" aria-current="${i===akt}">${esc(s.name||'Ohne Namen '+(i+1))}<small>${kurz(s)}</small></button></li>`).join(''); }
+function felder(){
+  const s=alle[akt];
+  for(const k of ['D','M','E']){
+    const x=endnote(s,k), i=$(`[data-p="n.${k}"]`), h=$('#h-'+k), z=s.zp[k];
+    i.readOnly=!!x.auto; i.value=x.auto?x.note:(s.n[k]||'');
+    h.textContent=x.hinweis||''; h.hidden=!x.hinweis;
+    const m=$(`[data-p="zp.${k}.m"]`); if(m) m.disabled=!!(z.v&&z.p&&Math.abs(z.v-z.p)<2);
+  }
+  document.querySelectorAll('input.note').forEach(i=>i.classList.toggle('def',i.value==='5'||i.value==='6'));
+}
+function update(){felder();ergebnis();liste();}
+function alles(){form();update();}
+function setze(s,pfad,w){const p=pfad.split('.'),l=p.pop();let o=s;for(const x of p)o=o[x];if(w===undefined)delete o[l];else o[l]=w;}
+function weiter(el,d){const l=[...document.querySelectorAll('input.note')].filter(i=>i.offsetParent&&!i.disabled&&!i.readOnly||i===el);const n=l[l.indexOf(el)+d];if(n){n.focus();n.select();}}
+
+$('#form').addEventListener('input',ev=>{
+  const t=ev.target,s=alle[akt];
+  if(t.dataset.p){
+    const strich=/^[-–]$/.test(t.value)&&/^n\.(?!(D|M|E|FS2)$)/.test(t.dataset.p), ok=/^[1-6]$/.test(t.value);
+    setze(s,t.dataset.p,ok?+t.value:strich?0:undefined); t.value=ok?t.value:strich?'–':''; dirty=true; update(); if(ok||strich) weiter(t,1);
+  }else if(t.dataset.s==='name'){s.name=t.value;dirty=true;ergebnis();liste();}
+});
+$('#form').addEventListener('change',ev=>{
+  const t=ev.target,k=t.dataset.s,s=alle[akt]; if(!k||k==='name') return;
+  setze(s,k,t.type==='checkbox'?t.checked:k==='klasse'||k==='hsu.note'?+t.value:t.value); dirty=true;
+  if(k==='fs2'){s.fr.FS2={};if(s.wpu===s.fs2)s.wpu='';} if(k==='wpu') s.fr.WPU={};
+  if(!sprachen(s).some(x=>x.k===s.hsu.fach)) s.hsu={fach:'',note:0};
+  alles(); const n=$(`[data-s="${k}"]`); if(n) n.focus();
+});
+$('#form').addEventListener('keydown',ev=>{const t=ev.target;if(!t.dataset.p)return;const d={ArrowDown:1,Enter:1,ArrowUp:-1}[ev.key];if(d){ev.preventDefault();weiter(t,d);}});
+$('#form').addEventListener('focusin',ev=>{if(ev.target.classList.contains('note'))ev.target.select();});
+$('#form').addEventListener('click',ev=>{if(ev.target.id!=='weg'||!confirm('Diesen Eintrag löschen?'))return;alle.splice(akt,1);akt=Math.max(0,akt-1);if(!alle.length)neu();dirty=true;alles();});
+$('#liste').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){akt=+b.dataset.i;alles();}});
+$('#neu').onclick=()=>{neu();alles();$('[data-s=name]').focus();};
+$('#drucken').onclick=()=>print();
+$('#speichern').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({typ:'abschlussrechner',version:1,alle},null,1)],{type:'application/json'}));a.download='Abschlussrechner-Daten.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);dirty=false;};
+$('#oeffnen').onclick=()=>{if(!dirty||confirm('Nicht gespeicherte Eingaben werden ersetzt. Fortfahren?'))$('#datei').click();};
+$('#datei').onchange=async ev=>{
+  const f=ev.target.files[0]; ev.target.value=''; if(!f) return;
+  try{const d=JSON.parse(await f.text()); if(d.typ!=='abschlussrechner'||!Array.isArray(d.alle)||!d.alle.length) throw 0;
+    const alt=[alle,akt]; alle=d.alle.map(x=>({...LEER(),...x})); akt=0; try{alles();dirty=false;}catch(e){[alle,akt]=alt;alles();throw e;}
+  }catch(e){alert('Diese Datei lässt sich nicht lesen. Bitte eine mit dem Abschlussrechner gespeicherte Datei wählen.');}
+};
+addEventListener('beforeunload',ev=>{if(dirty)ev.preventDefault();});
+neu();alles();
+</script>
+</body>
+</html>
