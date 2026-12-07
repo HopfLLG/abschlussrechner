@@ -94,7 +94,7 @@ const defizit=n=>n>=5;
 function faecher(s){
   return [
     {k:'D',name:'Deutsch',h:1},{k:'M',name:'Mathematik',h:1},{k:'E',name:'Englisch',h:1},
-    {k:'FS2',name:s.fs2===SFP?'2. Fremdsprache ('+SFP+')':s.fs2,h:1,fs:1},
+    {k:'FS2',name:s.fs2===SFP?'2. Fremdsprache ('+SFP+')':s.fs2,h:1,fs:1,sfp:s.fs2===SFP},
     {k:'GE',name:'Geschichte',lb:'GL'},{k:'EK',name:'Erdkunde',lb:'GL'},{k:'WP',name:'Wirtschaft-Politik',lb:'GL'},
     {k:'BI',name:'Biologie',lb:'NW'},{k:'CH',name:'Chemie',lb:'NW'},{k:'PH',name:'Physik',lb:'NW'},
     {k:'KU',name:'Kunst'},{k:'MU',name:'Musik'},{k:'RE',name:'Religion / Praktische Philosophie'},{k:'SP',name:'Sport'},
@@ -202,11 +202,11 @@ function ger(spalte,klasse,note,frueher){
   return {keins:true};
 }
 
-/* Nachprüfung: §§ 23, 44. Probeweise jede einzelne 5 auf 4 setzen. */
+/* Nachprüfung: §§ 23, 44. Probeweise jede einzelne 5 auf 4 setzen. Eine Sprachfeststellungsprüfung wird stattdessen wiederholt (BASS 13-61 Nr. 1, Nr. 8). */
 function nachpruefung(klasse,roh,hsu,lb,ist){
   const r=[];
   for(const f of roh){
-    if(f.note!==5||(klasse===10&&['D','M','E'].includes(f.k))) continue;
+    if(f.note!==5||f.sfp||(klasse===10&&['D','M','E'].includes(f.k))) continue;
     const l=mitHSU(roh.map(x=>x===f?{...x,note:4}:x),hsu), z=[];
     const v=versetzung(l).ok;
     if(klasse===9){ if(v&&!ist.v) z.push(ist.esa?'Versetzung in Klasse 10':'Versetzung in Klasse 10 und Erster Schulabschluss'); else if(!ist.esa&&esaNichtversetzt(l).ok) z.push('Erster Schulabschluss, aber keine Versetzung'); }
@@ -226,16 +226,19 @@ function nachpruefung(klasse,roh,hsu,lb,ist){
   return r;
 }
 
-/* roh: Fächerliste mit Noten */
+/* Erworbene Abschlüsse bleiben erhalten: § 21 Abs. 4, VV 7.8.1 */
+const RANG={'':0,ESA:1,EESA:2,MSA:3};
+/* roh: Fächerliste mit Noten; opt.alt: früher erworbener Abschluss */
 function auswerten(klasse,roh,opt){
-  const lb=opt.lb||{}, hsu=klasse===10?opt.hsu:null, l=mitHSU(roh,hsu), e={v:versetzung(l)};
+  const lb=opt.lb||{}, alt=RANG[opt.alt||''], hsu=klasse===10?opt.hsu:null, l=mitHSU(roh,hsu), e={v:versetzung(l)};
   if(klasse===9){
     e.esa=e.v.ok?{ok:true,grund:'Mit der Versetzung in Klasse 10 erworben.'}:esaNichtversetzt(l);
-    e.np=e.v.ok?[]:nachpruefung(9,roh,null,lb,{v:false,esa:e.esa.ok});
+    e.np=e.v.ok?[]:nachpruefung(9,roh,null,lb,{v:false,esa:e.esa.ok||alt>=1});
   }else{
-    e.msa=msa(l); e.q=e.v.ok&&qphase(l);
+    e.msa=msa(l); e.q=e.v.ok&&qphase(roh);
+    e.nurHSU=e.v.ok&&!versetzung(roh).ok;
     if(!e.msa.ok) e.eesa=eesa(l,lb);
-    e.np=e.v.ok?[]:nachpruefung(10,roh,hsu,lb,{v:false,msa:e.msa.ok,eesa:e.eesa?e.eesa.ok:true});
+    e.np=e.v.ok?[]:nachpruefung(10,roh,hsu,lb,{v:false,msa:e.msa.ok||alt>=3,eesa:e.eesa&&alt<2?e.eesa.ok:true});
   }
   return e;
 }
@@ -244,7 +247,8 @@ function auswerten(klasse,roh,opt){
 <script>
 const $=q=>document.querySelector(q), esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let alle=[], akt=0, dirty=false;
-const LEER=()=>({name:'',klasse:10,n:{},zpAn:false,zp:{D:{},M:{},E:{}},eAb:'5',fs2:'Französisch',fs2Ab:'7',wpu:'',wpuAb:'9',fr:{E:{},FS2:{},WPU:{}},lb:{},hsu:{fach:'',note:0},esa:'ja'});
+const LEER=()=>({name:'',klasse:10,n:{},zpAn:false,zp:{D:{},M:{},E:{}},eAb:'5',fs2:'Französisch',fs2Ab:'7',wpu:'',wpuAb:'9',fr:{E:{},FS2:{},WPU:{}},lb:{},hsu:{fach:'',note:0},alt9:'',alt10:'ESA'});
+const alt=s=>s['alt'+s.klasse], LANG={ESA:'Erster Schulabschluss (ESA)',EESA:'Erweiterter Erster Schulabschluss (EESA)',MSA:'Mittlerer Schulabschluss (MSA)'};
 function neu(){const a=alle[akt],s=LEER(); if(a) for(const k of ['klasse','zpAn']) s[k]=a[k]; alle.push(s); akt=alle.length-1;}
 
 function endnote(s,k){ // {note} oder {fehler}
@@ -280,14 +284,14 @@ function form(){
   <div class="kopf">
     <label>Name oder Kürzel<input type="text" data-s="name" value="${esc(s.name)}" autocomplete="off"></label>
     <label>Ende der Klasse<select data-s="klasse">${opts([[9,'9'],[10,'10']],s.klasse)}</select></label>
-    ${s.klasse===10?`<label>Erster Schulabschluss schon vorhanden?<select data-s="esa">${opts([['ja','ja'],['nein','nein']],s.esa)}</select></label>`:''}
+    <label>Früher erworbener Abschluss<select data-s="alt${s.klasse}">${opts([['','keiner'],['ESA','ESA'],...(s.klasse===10?[['EESA','EESA'],['MSA','MSA']]:[])],alt(s))}</select></label>
   </div>
   <fieldset><legend>Fremdsprachen</legend>
     <div class="zeile"><span class="f">Englisch</span><select data-s="eAb" aria-label="Englisch Beginn">${opts([['1','ab Klasse 1 (2. Halbjahr)'],['3','ab Klasse 3'],['5','ab Klasse 5'],['x','später als Klasse 5']],s.eAb)}</select></div>
     <div class="zeile"><span class="f">2. Fremdsprache</span><select data-s="fs2" aria-label="2. Fremdsprache">${opts(fs2,s.fs2)}</select>${s.fs2===SFP?'':`<select data-s="fs2Ab" aria-label="2. Fremdsprache Beginn">${opts(ab,s.fs2Ab)}</select>`}</div>
     <div class="zeile"><span class="f">Wahlpflichtunterricht</span><select data-s="wpu" aria-label="Wahlpflichtunterricht">${opts([['','keine Fremdsprache'],...[...MODERN,'Latein'].filter(x=>x!==s.fs2).map(x=>[x,x])],s.wpu)}</select>${istFS(s.wpu)?`<select data-s="wpuAb" aria-label="3. Fremdsprache Beginn">${opts(ab,s.wpuAb)}</select>`:''}</div>
   </fieldset>
-  <p class="hint noprint">Note 1 bis 6 tippen, der Cursor springt weiter. Für ein nicht erteiltes oder nicht benotetes Fach „-“ tippen. Epochalfächer aus dem 1. Halbjahr mit ihrer Halbjahresnote eintragen (§ 22 Abs. 4).</p>
+  <p class="hint noprint">Note 1 bis 6 tippen, der Cursor springt weiter. Für ein nicht erteiltes oder nicht benotetes Fach „-“ tippen. Epochalfächer aus dem 1. Halbjahr mit ihrer Halbjahresnote eintragen (§ 22 Abs. 4). Fächer, die schon in einer früheren Klasse abgeschlossen wurden, zählen nicht (VV 7.8.2).</p>
   ${s.klasse===10?`<label class="noprint"><input type="checkbox" data-s="zpAn"${s.zpAn?' checked':''}> Abschlussnoten in D, M, E aus Vornote und ZP10 ermitteln</label>`:''}
   <div id="faecher">
   ${grp('Fächergruppe I',['D','M','E','FS2'])}
@@ -312,16 +316,19 @@ function kurz(s){const r=rechne(s); if(!r.e) return 'Klasse '+s.klasse+', unvoll
 function rechne(s){
   const fehlt=[]; const roh=faecher(s).map(f=>{const n=endnote(s,f.k).note; if(n===undefined||(!n&&f.h)) fehlt.push(f.name); return {...f,note:n||null};});
   if(fehlt.length) return {fehlt,roh};
-  const e=auswerten(s.klasse,roh,{lb:s.lb,hsu:s.hsu}); let t,k,c,u='';
+  const e=auswerten(s.klasse,roh,{lb:s.lb,hsu:s.hsu,alt:alt(s)}); let t,k,c,u='';
   if(s.klasse===9){
     if(e.esa.ok){t='Erster Schulabschluss (ESA)';k='ESA';c='ok';u=e.v.ok?'Versetzt in Klasse 10.':'Nicht versetzt, der Abschluss ist trotzdem erreicht.';}
     else{t='Kein Schulabschluss';k='kein Abschluss';c='no';u='Nicht versetzt.';}
   }else if(e.msa.ok){t='Mittlerer Schulabschluss (MSA)';k=e.v.ok?'MSA mit Oberstufe':'MSA';c='ok';u=e.v.ok?'Mit Berechtigung zum Besuch der gymnasialen Oberstufe.':'Ohne Berechtigung zum Besuch der gymnasialen Oberstufe.';}
   else if(e.eesa.ok){t='Erweiterter Erster Schulabschluss (EESA)';k='EESA';c='ok';u='Ohne Berechtigung zum Besuch der gymnasialen Oberstufe.';}
   else if(e.eesa.ok===null){t='EESA noch offen';k='EESA offen';c='wa';u='Der MSA ist nicht erreicht. Für den EESA fehlen Lernbereichsnoten.';}
-  else if(s.esa==='ja'){t='Erster Schulabschluss (ESA)';k='nur ESA';c='wa';u='Aus Klasse 9. In Klasse 10 kommt kein weiterer Abschluss hinzu.';}
   else{t='Kein Schulabschluss';k='kein Abschluss';c='no';u='Weder EESA noch MSA erreicht.';}
-  return {roh,e,titel:t,kurz:k,cls:c,unter:u};
+  const neuR=s.klasse===9?(e.esa.ok?1:0):e.msa.ok?3:e.eesa.ok?2:0, a=alt(s), frueher=RANG[a]>neuR;
+  if(frueher){const offen=s.klasse===10&&!e.msa.ok&&e.eesa.ok===null&&a==='ESA';
+    if(!offen){t=LANG[a];k=a+' (früher)';c='wa';u='Früher erworben, bleibt erhalten. In diesem Schuljahr kommt kein höherer Abschluss hinzu.'+(s.klasse===9?' Nicht versetzt.':'');}}
+  if(e.nurHSU) u='Berechtigung zum Besuch der gymnasialen Oberstufe nur über die Sprachprüfung, bitte klären (siehe unten).';
+  return {roh,e,frueher:frueher?a:'',titel:t,kurz:k,cls:c,unter:u};
 }
 
 function ergebnis(){
@@ -340,6 +347,8 @@ function ergebnis(){
       if(e.q) z('Direkt in die Q-Phase',{ok:null,grund:'Das Notenbild erfüllt die Voraussetzungen. „Überwiegend gut“ ist als mehr als die Hälfte der übrigen Fächer gerechnet. Ein Beschluss der Versetzungskonferenz ist nötig.'},'§ 43 Abs. 3 Satz 3');
     }
     h+='</table>';
+    if(e.eesa&&e.eesa.ok&&!(s.lb.NW&&s.lb.GL)) h+='<p class="hint">Die Lernbereichsnoten müssen für den EESA trotzdem noch festgesetzt werden (VV 41.1.3).</p>';
+    if(e.nurHSU) h+='<h3>Bitte prüfen</h3><p>Die Versetzung in die EF gelingt nur, weil die Sprachprüfung eine 5 ersetzt. § 5 Abs. 3 lässt das für die Berechtigung nach § 43 zu. Der Erlass zum Herkunftssprachlichen Unterricht (BASS 13-61 Nr. 2) nennt dagegen nur die Abschlüsse (Nr. 6.4) und hält die Unterrichtsleistung für nicht versetzungsrelevant (Nr. 5.3). Bitte vor der Konferenz mit der Schulaufsicht klären.</p>';
     if(!e.v.ok){
       h+='<h3>Nachprüfung</h3>';
       h+=e.np.length?'<p class="hint">Möglich in einem dieser Fächer, bei Verbesserung von 5 auf 4:</p><ul>'+e.np.map(x=>`<li><b>${esc(x.fach)}</b>: ${x.ziele.join(' und ')}</li>`).join('')+'</ul><p class="hint">Wird die Nachprüfung zur Versetzung oder zu einem höheren Abschluss nicht bestanden, ist noch eine Nachprüfung für einen niedrigeren, noch fehlenden Abschluss möglich, grundsätzlich auch im selben Fach.</p>':'<p>In keinem Fach führt eine Nachprüfung zu einem besseren Ergebnis.</p>';
@@ -367,11 +376,12 @@ function ergebnis(){
   h+='</table>'+(geteilt?'<p class="hint">Bei zwei Niveaus ist das niedrigere voll und das höhere in Anteilen erreicht.</p>':'')+'<span class="par">VV 7.1.2, für Abschluss- und Abgangszeugnisse</span>';
   if(e){
     const v=[]; 
-    if(s.klasse===9&&e.esa.ok) v.push('„Sie/Er hat den Ersten Schulabschluss erworben.“ '+(e.v.ok?'(auf Antrag, § 7 Abs. 1)':'Dazu die Bemerkung, dass keine Versetzung erfolgt.'));
+    if(s.klasse===9&&e.esa.ok) v.push('„Sie/Er hat den Ersten Schulabschluss erworben.“ '+(e.v.ok?'':'Dazu die Bemerkung, dass keine Versetzung erfolgt.'));
     if(s.klasse===10&&e.msa.ok) v.push('„Sie/Er hat den Mittleren Schulabschluss (Fachoberschulreife) erworben.“');
     if(s.klasse===10&&!e.msa.ok&&e.eesa.ok) v.push('„Sie/Er hat den Erweiterten Ersten Schulabschluss erworben.“');
     if(s.klasse===10&&e.v.ok) v.push('„Ihr/Ihm wird die Berechtigung zum Besuch der gymnasialen Oberstufe erteilt.“');
-    if(v.length) h+='<h3>Vermerk im Zeugnis</h3><ul>'+v.map(x=>`<li>${x}</li>`).join('')+'</ul><span class="par">Wortlaut nach VV 7.1.5</span>';
+    if(r.frueher) v.splice(0,v.length,'Auf einem Abschlusszeugnis: '+LANG[r.frueher]+', unter Bemerkungen mit dem Schuljahr, in dem er erworben wurde (VV 7.8.1).');
+    if(v.length) h+='<h3>Vermerk im Zeugnis</h3><ul>'+v.map(x=>`<li>${x}</li>`).join('')+'</ul><span class="par">Wortlaut nach VV 7.1.5. Am Schuljahresende erworbene Abschlüsse und Berechtigungen werden auf Antrag vermerkt (§ 7 Abs. 1).</span>';
     if(!e.v.ok) h+='<h3>Wiederholung</h3><p>'+(s.klasse===9?'Die Klasse 9 wird wiederholt. Eine zweite Wiederholung ist in der Regel nicht zulässig (§ 50 Abs. 5 SchulG).':'Die Klasse 10 kann einmal wiederholt werden, wenn die Höchstdauer der Sekundarstufe I nicht überschritten wird. Die ZP10 wird dann erneut abgelegt (§ 24 Abs. 2 und 5, § 39).')+'</p>';
   }
   h+=`<details><summary>Rechtsstand und Grenzen des Programms</summary><ul>
@@ -379,7 +389,7 @@ function ergebnis(){
   <li>Abgeglichen mit den Merkblättern des Ministeriums zu ESA (Realschule, August 2024), EESA (März 2024) und MSA (Mai 2024) bei Nichtversetzung und mit der Übersicht zur Versetzung G9 (November 2026).</li>
   <li>Das Ergebnis ist eine Entscheidungshilfe. Es entscheidet die Versetzungs- oder Abschlusskonferenz.</li>
   <li>Am Ende der Klassen 9 und 10 zählen auch nicht gemahnte Minderleistungen (§ 7 Abs. 4). Eine Versetzung aus besonderen Gründen ist ausgeschlossen (§ 22 Abs. 3).</li>
-  <li>Nicht berechnet werden: LRS-Einzelfälle, zieldifferente Förderung, Vorversetzung, Profilklassen, Auslandsaufenthalt, nachträglicher ESA im 1. Halbjahr der Klasse 10 (§ 40 Abs. 5), Latinum, eine Sprachfeststellungsprüfung anstelle von Englisch und das GeR-Niveau für Chinesisch und Japanisch.</li></ul></details>`;
+  <li>Nicht berechnet werden: LRS-Einzelfälle, zieldifferente Förderung, Vorversetzung, freiwillige Wiederholung nach § 21 Abs. 4 (es wird nicht erneut versetzt), Profilklassen, Auslandsaufenthalt, nachträglicher ESA im 1. Halbjahr der Klasse 10 (§ 40 Abs. 5), Latinum, eine Sprachfeststellungsprüfung anstelle von Englisch und das GeR-Niveau für Chinesisch und Japanisch.</li></ul></details>`;
   $('#erg').innerHTML=h;
   document.querySelectorAll('[id^="fr-"]').forEach(x=>x.hidden=!zeig.has(x.id));
   $('#frBox').hidden=!zeig.size;
@@ -426,7 +436,7 @@ $('#oeffnen').onclick=()=>{if(!dirty||confirm('Nicht gespeicherte Eingaben werde
 $('#datei').onchange=async ev=>{
   const f=ev.target.files[0]; ev.target.value=''; if(!f) return;
   try{const d=JSON.parse(await f.text()); if(d.typ!=='abschlussrechner'||!Array.isArray(d.alle)||!d.alle.length) throw 0;
-    const alt=[alle,akt]; alle=d.alle.map(x=>{const s={...LEER(),...x};s.eAb=s.eAb||'5';s.fs2Ab=s.fs2Ab||'7';return s;}); akt=0; try{alles();dirty=false;}catch(e){[alle,akt]=alt;alles();throw e;}
+    const alt=[alle,akt]; alle=d.alle.map(x=>{const s={...LEER(),...x};s.eAb=s.eAb||'5';s.fs2Ab=s.fs2Ab||'7';if(x.esa==='nein')s.alt10='';delete s.esa;return s;}); akt=0; try{alles();dirty=false;}catch(e){[alle,akt]=alt;alles();throw e;}
   }catch(e){alert('Diese Datei lässt sich nicht lesen. Bitte eine mit dem Abschlussrechner gespeicherte Datei wählen.');}
 };
 addEventListener('beforeunload',ev=>{if(dirty)ev.preventDefault();});
